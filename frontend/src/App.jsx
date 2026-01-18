@@ -10,9 +10,11 @@ function App() {
   const[shortUrl, setShortUrl] = useState('');
   const[copied, setCopied] = useState(false);
   const[qrImg, setQrImg] = useState('');
+  const[loading, setLoading] = useState(false);
 
   const handleShorten = async () => {
-    if (!url) return;
+    if (!url || loading) return;
+    setLoading(true);
     try {
       const res = await axios.post(`${API_BASE_URL}/shorten`, { originalUrl: url });
 
@@ -27,6 +29,8 @@ function App() {
     } catch (error) {
       console.error('Error shortening URL:', error);
       alert('Failed to shorten URL. Please try again.');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -51,7 +55,7 @@ function App() {
       <h1 className='text-4xl font-bold mb-4 text-center'>URL Shortener</h1>
       <div className='flex flex-col gap-3 w-full max-w-3xl'>
         <input className='input input-success w-full' type="text" value={url} onChange={(e) => setUrl(e.target.value)} />
-        <button onClick={handleShorten} className='btn btn-primary w-full sm:auto'>Shorten</button>
+        <button onClick={handleShorten} disabled={loading} className='btn btn-primary w-full sm:auto'>Shorten</button>
       </div>
       {shortUrl && (
         <div className='mt-6 flex flex-col items-center gap-4'>
